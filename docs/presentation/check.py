@@ -112,6 +112,7 @@ def worked(data, record_path, replay):
         checked_bytes("src/tailsentry/" + name, digest)
     n = record["confirmation_samples"]
     require(n == record["budget"] == record["conditional_evaluations"] == 4096
+            and record["attribution_conditional_calls"] == n
             and record["point_evaluations"] == record["selection_calls"] == 0
             and record["confidence"] == .95, "worked call accounting or confidence changed")
     close(math.fsum(record["cover"]["masses"]), record["observation_bound"], "cover sum")
@@ -126,7 +127,8 @@ def worked(data, record_path, replay):
         from tailsentry.service import investigate
         config = {k: record[k] for k in ("case", "method", "threshold", "budget", "seed", "confidence")}
         check_record(investigate(dict(config, precision=record["requested_relative_error"])), record)
-    return dict(detail, confirmation_samples=n, estimate=record["estimate"], interval=record["interval"],
+    return dict(detail, confirmation_samples=n, attribution_conditional_calls=record["attribution_conditional_calls"],
+                estimate=record["estimate"], interval=record["interval"],
                 confidence=record["confidence"], requested_relative_error=record["requested_relative_error"],
                 status=record["status"], export_matched=bool(record_path), replayed=replay)
 
@@ -261,7 +263,9 @@ def report(result):
     lower, upper = main["paired_interval"]
     method = "rebuilt" if study["bootstrap_rebuilt"] else "archived"
     print(f"Worked estimate   {example['estimate']:.9g}    95% interval [{low:.9g}, {high:.9g}]")
-    print(f"4,096 confirmations    radius = {example['variance_term']:.6g} sample term"
+    print(f"{example['attribution_conditional_calls']:,} additional conditional calls for branch attribution"
+          " (excluded from the interval sample size)")
+    print(f"{example['confirmation_samples']:,} confirmations    radius = {example['variance_term']:.6g} sample term"
           f" + {example['range_term']:.6g} range term")
     print(f"Relative bound    {example['relative_bound']:.3%} ≤ 10% if the interval covers")
     if example["export_matched"] or example["replayed"]:

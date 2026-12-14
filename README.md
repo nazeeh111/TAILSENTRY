@@ -20,6 +20,8 @@ From the checkout, run the read-only check with Python 3.11+ and no packages ins
 python3 -B docs/presentation/check.py
 ```
 
+The worked run used **4,096 conditional calls for estimation** and **4,096 more for branch attribution**. The second pass explains contributions on the same draws. It adds computation without increasing the interval sample size.
+
 The report reconstructs the 95% interval. Its sample term is **2.893e−6** and the known-range term adds **3.930e−6**. If the interval covers, the reported estimate is within **7.252%** of the true probability under this model. The separate primary test still **failed**. In the missed-mode study, every finite interval included zero, so none established relative precision.
 
 Add `--json` for machine-readable results. After installing dependencies, add `--bootstrap` to rebuild the comparison intervals from saved runs, or `--replay` to rerun only the worked estimate. A successful check confirms agreement with published evidence. [What is checked and how to diagnose a mismatch](docs/presentation/README.md#check-the-full-repository).

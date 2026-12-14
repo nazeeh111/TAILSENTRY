@@ -26,6 +26,7 @@ python3 -B docs/presentation/check.py --json --record docs/presentation/matching
 
 | Question | How to read the answer |
 |---|---|
+| What does the budget count? | The 4,096 confirmations determine the probability interval. A separate 4,096 conditional calls measure branch contributions on those same draws. This run used 8,192 conditional evaluations in total. Only the first 4,096 enter the sample size. |
 | Why does the worked estimate meet 10%? | With 4,096 confirmations, the sampling and range terms add to a radius of 6.82223e−6. Dividing by the lower endpoint gives 7.252% if coverage holds. |
 | Did this estimator win? | No. The primary 95% upper limit had to be below 1 against conditional Sobol. It was **57.3224**. Raw union is a separate comparison. |
 | Can every interval cover yet be uninformative? | Yes. All 512 missed-mode finite intervals began at zero. None supports a finite relative precision claim, despite the high observed effective sample size. |

@@ -33,7 +33,8 @@ def main():
     run.add_argument("--case", default="delta_gamma_1e4", choices=CASES, help="published workload")
     run.add_argument("--threshold", type=float,
                      help="case default if omitted. The worked record uses exactly 4.64427487894")
-    run.add_argument("--budget", type=int, default=16384, help="fixed calls from 256 to 65536")
+    run.add_argument("--budget", type=int, default=16384, help="estimator calls from 256 to 65536. Projected envelope methods "
+                          "also make separate conditional calls for branch attribution")
     run.add_argument("--seed", type=int, default=42, help="nonnegative 32-bit integer")
     run.add_argument("--confidence", type=float, default=.95,
                      help="probability interval confidence. Comparators require 0.95")

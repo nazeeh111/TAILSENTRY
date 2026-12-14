@@ -27,6 +27,8 @@ def test_stored_report_only_uses_the_standard_library():
     assert result["schema"] == "tailsentry.published.v1"
     worked = result["worked"]
     assert worked["export_matched"] and not worked["replayed"]
+    assert worked["confirmation_samples"] == 4096
+    assert worked["attribution_conditional_calls"] == 4096
     assert worked["relative_bound"] == pytest.approx(.07251786058682154)
     assert worked["range_term"] > worked["variance_term"]
     assert worked["interval"][1] == pytest.approx(

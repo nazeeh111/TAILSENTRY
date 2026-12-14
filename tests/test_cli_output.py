@@ -65,3 +65,16 @@ def test_completed_estimate_is_kept_when_cleanup_fails(tmp_path, capsys):
     message = capsys.readouterr().err
     assert 'Estimate saved' in message
     assert 'could not clean staging directory' in message
+
+
+@pytest.mark.parametrize("value", ["100", "1000000"])
+def test_out_of_range_budget_shows_recovery_and_never_publishes(value, tmp_path, capsys):
+    from tailsentry.cli import main
+
+    path = tmp_path / "estimate.json"
+    with patch.object(sys, "argv", ["tailsentry", "estimate", "--budget", value, "--output", str(path)]):
+        with pytest.raises(SystemExit) as failure:
+            main()
+    out, err = capsys.readouterr()
+    assert failure.value.code == 2 and not out and not path.exists()
+    assert "--budget must be from 256 to 65536" in err and "Traceback" not in err

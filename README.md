@@ -6,7 +6,7 @@ Estimate rare-loss probabilities for Gaussian and Student-t maximum-of-quadratic
 
 **4,096 draws · One replayable estimate.** For an eight-factor Gaussian delta-gamma loss with known probability **0.000100**, the projected-union estimate was **0.000100899**. Its 95% fixed-budget probability interval was **0.00009408 to 0.00010772**. [Exact record](docs/presentation/worked-record.json)
 
-**16,384 draws per run · Frozen primary comparison.** Across 128 primary replications, fixed projected-union sampling had **38.79×** the mean squared error × elapsed time of conditional scrambled Sobol. Lower is better. The paired 95% bootstrap interval was **26.48 to 57.32**. The candidate missed its improvement target. [Frozen analysis](docs/presentation/primary-analysis.json)
+**16,384 calls per run · Frozen primary comparison.** Across 128 primary replications, fixed projected-union sampling had **38.79×** the mean squared error × elapsed time of conditional scrambled Sobol. Lower is better. The paired 95% bootstrap interval was **26.48 to 57.32**. The candidate missed its improvement target. [Frozen analysis](docs/presentation/primary-analysis.json)
 
 The probability interval assumes the stated Gaussian loss model, a proved cover and a fixed sampling budget. It does not validate the model, certify loss severity, or permit optional stopping. The worked estimate and the frozen comparison are separate experiments.
 
@@ -14,12 +14,22 @@ The probability interval assumes the stated Gaussian loss model, a proved cover 
 
 ## Inspect the recorded evidence
 
+From the checkout, run the read-only check with Python 3.11+ and no packages installed.
+
+```bash
+python3 -B docs/presentation/check.py
+```
+
+The report reconstructs the 95% interval. Its sample term is **2.893e−6** and the known-range term adds **3.930e−6**. If the interval covers, the reported estimate is within **7.252%** of the true probability under this model. The separate primary test still **failed**. In the missed-mode study, every finite interval included zero, so none established relative precision.
+
+Add `--json` for machine-readable results. After installing dependencies, add `--bootstrap` to rebuild the comparison intervals from saved runs, or `--replay` to rerun only the worked estimate. A successful check confirms agreement with published evidence. [What is checked and how to diagnose a mismatch](docs/presentation/README.md#check-the-full-repository).
+
 <picture>
   <source media="(max-width: 600px)" srcset="docs/presentation/evidence-mobile.png">
   <img src="docs/presentation/evidence.png" alt="One current finite-budget probability estimate, the failed frozen efficiency comparison and all 512 missed-mode outcomes. Only 3 ordinary intervals cover truth; the finite bounds abstain." width="1040">
 </picture>
 
-Inspect the [local workbench](docs/presentation/workspace.png) or [download the reopenable evidence bundle](https://github.com/nazeeh111/TAILSENTRY/raw/c60fa068e6760b368670bd2c9646a15b9400fb45/docs/presentation/worked-evidence.zip).
+Inspect the [local workbench](docs/presentation/workspace.png) or [download the original compact bundle](https://github.com/nazeeh111/TAILSENTRY/raw/c60fa068e6760b368670bd2c9646a15b9400fb45/docs/presentation/worked-evidence.zip).
 
 ## What the evidence says
 
@@ -48,11 +58,12 @@ cd TAILSENTRY
 python3 -m venv .venv
 .venv/bin/python -m pip install -e '.[research]'
 .venv/bin/tailsentry estimate --case delta_gamma_1e4 --budget 4096 --seed 42 \
-  --threshold 4.64427487894
+  --threshold 4.64427487894 --output worked.json
+.venv/bin/python -B docs/presentation/check.py --record worked.json
 .venv/bin/tailsentry serve --port 8768
 ```
 
-To save a CLI record, add `--output path/to/new-record.json`. The destination appears only after the complete JSON is written, and an existing file is preserved. The destination filesystem must support hard links.
+Use a new filename on each run. The example checks the exported record against the precise threshold used in the published workbench. Omitting `--threshold` uses a slightly different value. The destination appears only after the complete JSON is written, and an existing file is preserved. The destination filesystem must support hard links.
 
 Open **http://127.0.0.1:8768**. The server binds to loopback, rejects cross-origin mutation, and evaluates only supported configurations. Records export as JSON. Changing the form does not update an estimate until you run it. The screen distinguishes finite probability bounds from approximate standard errors and model uncertainty.
 
